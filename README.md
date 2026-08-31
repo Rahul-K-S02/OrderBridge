@@ -14,56 +14,6 @@ A full-stack microservices-based e-commerce platform built with Java Spring Boot
 | Database          | MySQL 8.0                           |
 | Containerization  | Docker, Docker Compose              |
 
-## 📁 Project Structure
-
-OrderBridge/
-├── backend/ # Java Spring Boot
-│ ├── src/main/java/com/orderbridge/
-│ │ ├── controller/ # REST Controllers
-│ │ │ ├── AuthController.java
-│ │ │ ├── ProductController.java
-│ │ │ ├── OrderController.java
-│ │ │ └── RecommendationController.java
-│ │ ├── service/ # Business Logic
-│ │ │ ├── UserService.java
-│ │ │ ├── ProductService.java
-│ │ │ └── OrderService.java
-│ │ ├── model/ # JPA Entities
-│ │ │ ├── User.java
-│ │ │ ├── Product.java
-│ │ │ ├── Order.java
-│ │ │ └── OrderItem.java
-│ │ ├── repository/ # Data Access Layer
-│ │ ├── security/ # JWT Auth
-│ │ ├── config/ # Spring Security Config
-│ │ └── dto/ # Data Transfer Objects
-│ ├── Dockerfile
-│ └── pom.xml
-│
-├── python-service/ # Python Flask AI Service
-│ ├── app.py # Flask App + ML Logic
-│ ├── requirements.txt
-│ └── Dockerfile
-│
-├── frontend/ # React.js
-│ ├── src/
-│ │ ├── pages/
-│ │ │ ├── Login.js
-│ │ │ ├── Register.js
-│ │ │ ├── Products.js
-│ │ │ └── Orders.js
-│ │ ├── services/
-│ │ │ └── api.js # Axios API calls
-│ │ ├── App.js
-│ │ └── App.css
-│ ├── Dockerfile
-│ └── package.json
-│
-├── database/
-│ └── schema.sql # DB Schema + Sample Data
-├── docker-compose.yml
-└── README.md
-
 ## ⚙️ Setup & Run
 
 ### Option 1: Docker (Recommended — One Command)
