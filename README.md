@@ -2,25 +2,6 @@
 
 A full-stack microservices-based e-commerce platform built with Java Spring Boot, Python Flask (AI Recommendations), React.js, and MySQL.
 
-## 🏗️ Architecture
-
-────────┐
-│ ORDERBRIDGE │
-│ │
-│ ┌──────────┐ ┌──────────────┐ ┌────────────┐ │
-│ │ React │───▶│ Java Spring │──▶│ MySQL │ │
-│ │ Frontend │ │ Boot Backend │ │ Database │ │
-│ │ (Port │ │ (Port 8080) │ │ (Port 3306)│ │
-│ │ 3000) │ └──────┬───────┘ └────────────┘ │
-│ └──────────┘ │ │
-│ ▼ │
-│ ┌────────────────┐ │
-│ │ Python Flask │ │
-│ │ AI Recommend. │ │
-│ │ (Port 5000) │ │
-│ └────────────────┘ │
-
-
 ## 🚀 Tech Stack
 
 | Layer            | Technology                         |
