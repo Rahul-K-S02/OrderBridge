@@ -20,6 +20,8 @@ cp deploy/aws/.env.example deploy/aws/.env
 
 Edit `deploy/aws/.env` with the private RDS endpoint, database credentials, Razorpay **test** keys, a long random `JWT_SECRET`, and the HTTPS domain. Restrict access to this file on the instance.
 
+Generate `JWT_SECRET` with `openssl rand -base64 32` and use the output as-is. If a JWT or payment secret has been exposed, replace it with a new one; rotate Razorpay API keys and webhook secrets in the Razorpay dashboard.
+
 Then build and start the application:
 
 ```bash
