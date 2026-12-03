@@ -18,6 +18,11 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL) private List<OrderItem> items;
     @Column(nullable = false) private BigDecimal totalAmount;
     @Enumerated(EnumType.STRING) private OrderStatus status = OrderStatus.PENDING;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private PaymentStatus paymentStatus = PaymentStatus.NOT_REQUIRED;
+    @Column(unique = true, length = 100) private String razorpayOrderId;
+    @Column(length = 100) private String razorpayPaymentId;
     private LocalDateTime createdAt = LocalDateTime.now();
     public enum OrderStatus { PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED }
 }

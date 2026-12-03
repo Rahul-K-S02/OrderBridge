@@ -1,5 +1,6 @@
 import axios from 'axios';
-const API_BASE = 'http://localhost:8080/api';
+const API_BASE = `${process.env.REACT_APP_API_BASE_URL
+  || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:8080')}/api`;
 const api = axios.create({ baseURL: API_BASE });
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('token');
@@ -24,6 +25,11 @@ export const orderAPI = {
   getMyOrders: () => api.get('/orders/my'),
   getAll: () => api.get('/orders'),
   updateStatus: (id, status) => api.put(`/orders/${id}/status?status=${status}`),
+};
+export const paymentAPI = {
+  createCheckoutOrder: (data) => api.post('/payments/orders', data),
+  getCheckoutOrder: (id) => api.get(`/payments/orders/${id}`),
+  verify: (data) => api.post('/payments/verify', data),
 };
 export const recommendAPI = {
   byCategory: (cat) => api.get(`/recommendations/${cat}`),

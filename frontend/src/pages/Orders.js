@@ -1,22 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import { orderAPI } from '../services/api';
+import { orderAPI, paymentAPI } from '../services/api';
+import { openRazorpayCheckout } from '../services/razorpay';
 
 function Orders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [paymentMessage, setPaymentMessage] = useState('');
+  const [payingOrderId, setPayingOrderId] = useState(null);
 
   useEffect(() => {
-    orderAPI.getMyOrders()
+    const loadOrders = () => orderAPI.getMyOrders()
       .then(res => setOrders(res.data))
       .catch(e => console.error(e))
       .finally(() => setLoading(false));
+    loadOrders();
+    const refresh = window.setInterval(loadOrders, 5000);
+    return () => window.clearInterval(refresh);
   }, []);
+
+  const retryPayment = async (orderId) => {
+    setPayingOrderId(orderId);
+    setPaymentMessage('');
+    try {
+      const { data: checkoutOrder } = await paymentAPI.getCheckoutOrder(orderId);
+      const { data: order } = await openRazorpayCheckout(checkoutOrder, paymentAPI.verify);
+      setPaymentMessage(order.paymentStatus === 'PAID'
+        ? `Payment successful for order #${orderId}.`
+        : `Payment for order #${orderId} is being confirmed.`);
+      const { data } = await orderAPI.getMyOrders();
+      setOrders(data);
+    } catch (error) {
+      setPaymentMessage(error.response?.data?.message || error.message);
+    } finally {
+      setPayingOrderId(null);
+    }
+  };
 
   if (loading) return <p>Loading orders...</p>;
 
   return (
     <div>
       <h2 className="page-title">📦 My Orders</h2>
+      {paymentMessage && <div className="alert alert-success">{paymentMessage}</div>}
       {orders.length === 0 ? (
         <div className="card"><p>No orders yet. Go shop!</p></div>
       ) : (
@@ -26,6 +51,16 @@ function Orders() {
               <h3>Order #{order.id}</h3>
               <span className={`status-badge status-${order.status}`}>{order.status}</span>
             </div>
+            <p>Payment: {order.paymentStatus || 'NOT_REQUIRED'}</p>
+            {['CREATED', 'FAILED'].includes(order.paymentStatus) && (
+              <button
+                className="btn btn-primary"
+                disabled={payingOrderId === order.id}
+                onClick={() => retryPayment(order.id)}
+              >
+                {payingOrderId === order.id ? 'Opening checkout...' : 'Complete payment'}
+              </button>
+            )}
             <p style={{color:'#666', fontSize:'0.85rem', marginBottom:'0.5rem'}}>
               Placed: {new Date(order.createdAt).toLocaleString()}
             </p>

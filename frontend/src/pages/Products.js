@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { productAPI, orderAPI, recommendAPI } from '../services/api';
+import { productAPI, paymentAPI, recommendAPI } from '../services/api';
+import { openRazorpayCheckout } from '../services/razorpay';
 
 function Products({ user }) {
   const [products, setProducts] = useState([]);
@@ -9,6 +10,7 @@ function Products({ user }) {
   const [category, setCategory] = useState('');
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+  const [paying, setPaying] = useState(false);
 
   const categories = ['electronics', 'sports', 'books', 'home'];
 
@@ -65,13 +67,21 @@ function Products({ user }) {
   const placeOrder = async () => {
     if (!user) { setMessage('⚠️ Please login to place an order'); return; }
     if (cart.length === 0) { setMessage('⚠️ Cart is empty'); return; }
+    setPaying(true);
     try {
-      await orderAPI.create({ items: cart.map(i => ({ productId: i.productId, quantity: i.quantity })) });
+      const { data: checkoutOrder } = await paymentAPI.createCheckoutOrder({
+        items: cart.map(i => ({ productId: i.productId, quantity: i.quantity })),
+      });
+      const { data: order } = await openRazorpayCheckout(checkoutOrder, paymentAPI.verify);
       setCart([]);
-      setMessage('🎉 Order placed successfully!');
+      setMessage(order.paymentStatus === 'PAID'
+        ? '🎉 Payment successful and order confirmed!'
+        : 'Payment received; order confirmation is pending. Check My Orders for updates.');
       loadProducts();
     } catch (e) {
       setMessage('❌ Failed to place order: ' + (e.response?.data?.message || e.message));
+    } finally {
+      setPaying(false);
     }
     setTimeout(() => setMessage(''), 3000);
   };
@@ -159,7 +169,9 @@ function Products({ user }) {
               <hr style={{margin:'1rem 0'}} />
               <div style={{fontWeight:'bold', marginBottom:'1rem'}}>Total: ₹{total.toLocaleString()}</div>
               {user ? (
-                <button className="btn btn-success" style={{width:'100%'}} onClick={placeOrder}>Place Order</button>
+                <button className="btn btn-success" style={{width:'100%'}} onClick={placeOrder} disabled={paying}>
+                  {paying ? 'Opening secure checkout...' : 'Pay with Razorpay'}
+                </button>
               ) : (
                 <p style={{color:'#e94560', fontSize:'0.85rem'}}>Login to place order</p>
               )}

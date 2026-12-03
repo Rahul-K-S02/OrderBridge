@@ -8,4 +8,6 @@ import java.util.List;
 public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByUser(User user);
     List<Order> findByStatus(Order.OrderStatus status);
+    java.util.Optional<Order> findByRazorpayOrderId(String razorpayOrderId);
+    java.util.Optional<Order> findByIdAndUserUsername(Long id, String username);
 }
